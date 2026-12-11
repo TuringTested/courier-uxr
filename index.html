@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try the Courier prototypes</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #202941; background: #f8f9fc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #273a94; text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid #345bd2; outline-offset: 4px; }
+    .wrap { max-width: 990px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 52px); }
+    header { border-bottom: 1px solid #dce1ed; background: white; }
+    nav { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 12px; }
+    .wordmark { font-size: 22px; font-weight: 750; letter-spacing: -.06em; }
+    main { padding-block: clamp(28px, 6vw, 68px); }
+    .hero { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(22px, 5vw, 60px); }
+    h1 { font-size: clamp(38px, 6.2vw, 64px); font-weight: 680; line-height: 1.03; letter-spacing: -.053em; margin: 0 0 16px; }
+    .hero p, .route p { line-height: 1.55; margin: 0; }
+    .hero p { color: #49556d; font-size: 18px; max-width: 37ch; }
+    .hero img { width: 100%; height: auto; border-radius: 12px; }
+    .route { border-left: 3px solid #3349ad; padding-left: 18px; margin: 36px 0 24px; }
+    .route h2 { font-size: 16px; margin: 0 0 6px; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    article { padding: clamp(19px, 3vw, 30px); background: white; border: 1px solid #d9dfeb; border-radius: 12px; }
+    article h2 { margin: 0 0 18px; font-size: clamp(20px, 3vw, 26px); letter-spacing: -.035em; }
+    .launch { display: inline-block; background: #3046a0; color: white; padding: 11px 18px; font-weight: 600; border-radius: 7px; text-decoration: none; }
+    .launch:hover { background: #22347f; }
+    footer { margin-top: 24px; font-size: 15px; line-height: 1.5; color: #49556d; }
+    @media (max-width: 650px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero img { max-height: 175px; object-fit: cover; object-position: center 44%; }
+      .route { margin-top: 24px; }
+    }
+    @media (max-width: 440px) { .choices { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header><nav class="wrap" aria-label="Project"><span class="wordmark">Wayline</span><a href="https://github.com/TuringTested/courier-uxr">View on GitHub</a></nav></header>
+  <main class="wrap">
+    <div class="hero">
+      <div><h1>Try the Courier prototypes</h1><p>What difference did REA make? Try the same delivery in two versions of the rider app.</p></div>
+      <img src="assets/courier-art.webp" alt="" width="800" height="550">
+    </div>
+    <section class="route" aria-labelledby="task">
+      <h2 id="task">Try the route from the article</h2>
+      <p>Open <strong>Courier</strong>. Pick <strong>Los Angeles Central Library</strong> (630 W 5th St) and <strong>The Broad</strong> (221 S Grand Ave) from the address suggestions. Press <strong>Search</strong> to see the route.</p>
+    </section>
+    <div class="choices">
+      <article><h2>Codex alone</h2><a class="launch" href="codex.html" aria-label="Open the Codex alone prototype">Open prototype</a></article>
+      <article><h2>Codex with REA</h2><a class="launch" href="codex-rea.html" aria-label="Open the Codex with REA prototype">Open prototype</a></article>
+    </div>
+    <footer>These Los Angeles demos adapt the original Guadalajara builds. <a href="https://github.com/TuringTested/courier-uxr/tree/main/study">Inspect the code from the timed comparison.</a></footer>
+  </main>
+</body>
+</html>

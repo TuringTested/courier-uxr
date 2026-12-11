@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fc">
+<title>Wayline – Local trips and deliveries</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #172542;
+  background: #f6f8fc;
+  --ink: #172542;
+  --muted: #53617a;
+  --blue: #3154db;
+  --dark-blue: #17284b;
+  --light-blue: #e9eeff;
+  --line: #dce4f1;
+  --panel: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 290px; }
+button, input { font: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #5b7bff; outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.topbar { background: #fff; border-bottom: 1px solid var(--line); }
+.top-content { min-height: 66px; margin: auto; display: flex; align-items: center; gap: clamp(22px, 4vw, 66px); padding: 0 28px; }
+.home-frame { max-width: 1160px; }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 25px; font-weight: 760; letter-spacing: -.05em; white-space: nowrap; }
+.wordmark i { display: inline-grid; place-items: center; width: 30px; height: 30px; background: var(--blue); color: #fff; border-radius: 8px 8px 13px 8px; font-size: 17px; font-style: normal; font-weight: 800; letter-spacing: -.06em; }
+.top-nav, .account-nav { display: flex; align-items: center; white-space: nowrap; gap: clamp(14px, 2vw, 28px); }
+.top-nav { font-size: .88rem; color: #4a5b78; }
+.account-nav { margin-left: auto; gap: 15px; color: var(--muted); font-size: .82rem; }
+.profile { width: 35px; height: 35px; display: inline-grid; place-items: center; background: #e8eefb; border: 1px solid #d6e0f6; border-radius: 50%; color: #283f77; font-weight: 750; }
+.account-band { color: #fff; background: var(--dark-blue); }
+.band-content { min-height: 44px; max-width: 1104px; margin: auto; padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px; font-size: .82rem; }
+.band-content strong { font-weight: 650; }
+.band-links { display: flex; gap: 22px; color: #dbe5ff; }
+.dashboard { max-width: 1104px; margin: auto; padding: clamp(32px, 5vw, 62px) 20px 42px; }
+.home-lead { display: grid; grid-template-columns: minmax(285px, .85fr) minmax(430px, 1.15fr); gap: clamp(36px, 7vw, 102px); align-items: start; }
+.city { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
+.city i { width: 9px; height: 9px; background: var(--blue); border-radius: 50%; display: inline-block; }
+.city-note { margin-left: 4px; color: #69768c; }
+h1, h2, h3, p { margin: 0; }
+.home-title { margin: 10px 0 16px; font-size: clamp(2.25rem, 4vw, 3.05rem); font-weight: 760; letter-spacing: -.06em; line-height: 1.08; }
+.pickup-chip { display: inline-flex; align-items: center; gap: 7px; background: #e9eef8; color: #4a5a75; padding: 8px 13px; border-radius: 999px; font-size: .85rem; }
+.trip-fields { display: grid; gap: 9px; margin: 16px 0 12px; max-width: 348px; }
+.trip-field { display: flex; min-height: 47px; align-items: center; gap: 12px; border: 1px solid var(--line); background: #fff; border-radius: 10px; color: #5b6981; padding: 0 13px; font-size: .93rem; }
+.trip-field:last-child { align-items: center; }
+.start-pin, .end-pin { width: 12px; height: 12px; border: 2px solid #50658f; flex: 0 0 auto; }
+.start-pin { border-radius: 50%; }
+.end-pin { border-radius: 3px; }
+.look-only { display: inline-flex; align-items: center; min-height: 41px; border-radius: 8px; padding: 0 15px; color: #586a88; background: #e7ecf5; font-size: .87rem; font-weight: 650; }
+.services h2 { font-size: 1.12rem; margin: 2px 0 13px; letter-spacing: -.02em; }
+.service-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.service { grid-column: span 3; min-height: 83px; border: 1px solid var(--line); background: #fff; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 13px 14px; color: var(--ink); font-size: .85rem; font-weight: 640; text-align: left; }
+.service:nth-child(n+5) { grid-column: span 2; }
+.service-icon { display: inline-grid; place-items: center; background: var(--tile-color, #eef1fa); border-radius: 11px; width: 43px; height: 43px; flex: 0 0 auto; font-size: 23px; }
+.courier-tile { background: #eef2ff; border-color: #c5d1ff; box-shadow: inset 0 0 0 1px #dfE6ff; font-weight: 750; color: #2344b9; }
+.courier-tile:hover { background: #e2eaff; border-color: #91a8ff; }
+.courier-tile .service-icon { background: #fff; }
+.tile-arrow { margin-left: auto; font-size: 20px; }
+.activities { margin-top: clamp(43px, 6vw, 76px); }
+.activities > h2 { font-size: clamp(1.65rem, 2.8vw, 2rem); margin-bottom: 15px; letter-spacing: -.05em; }
+.activity-layout { display: grid; grid-template-columns: 1.02fr 1fr .98fr; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 15px; gap: 16px; }
+.activity-layout section { min-width: 0; }
+.activity-layout h3 { color: #3e4c65; font-size: .86rem; margin: 0 0 10px; font-weight: 700; }
+.mini-map { height: 141px; border: 1px solid #dde4ef; border-radius: 9px; margin-bottom: 10px; overflow: hidden; position: relative; background: #edf1f8; }
+.receipt { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.receipt strong { display: block; margin-bottom: 3px; font-size: .9rem; }
+.receipt .time { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.detail-tag { display: inline-block; font-size: .69rem; font-weight: 650; color: #4b5b78; background: #eef1f7; padding: 6px 8px; border-radius: 99px; white-space: nowrap; }
+.past-list, .shortcut-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.past-list li { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 7px; }
+.past-list .service-icon { width: 36px; height: 36px; font-size: 17px; border-radius: 8px; }
+.past-list strong, .shortcut-list strong { display: block; font-size: .75rem; line-height: 1.25; }
+.past-list small, .shortcut-list small { color: var(--muted); display: block; font-size: .69rem; line-height: 1.37; margin-top: 3px; }
+.trip-label { padding: 5px 6px; border-radius: 6px; background: #eef1f7; text-align: center; margin-top: 3px; color: #4d5f7f; font-size: .71rem; }
+.shortcut-list li { display: flex; gap: 8px; align-items: center; background: #f5f7fc; border: 1px solid #edf1f8; border-radius: 9px; padding: 6px 8px; }
+.shortcut-list .service-icon { width: 31px; height: 31px; font-size: 17px; }
+.demo-note { margin-top: 7px; font-size: .73rem; color: var(--muted); }
+.courier-top .top-content { min-height: 60px; }
+.live-nav { gap: 4px; }
+.live-nav span, .home-return { padding: 9px 12px; border-radius: 8px; }
+.live-nav .current { color: #2344b6; background: var(--light-blue); font-weight: 750; }
+.home-return { border: 1px solid #d6deee; background: #fff; font-weight: 650; color: #334a77; white-space: nowrap; }
+.home-return:hover { background: #edf2ff; }
+.courier-layout { display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); gap: clamp(18px, 2.2vw, 34px); padding: clamp(15px, 2vw, 33px) clamp(15px, 2.35vw, 44px); align-items: start; }
+.send-card { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 5px 18px #19386409; overflow: visible; }
+.hero { border-radius: 14px 14px 0 0; display: block; width: 100%; height: auto; aspect-ratio: 1.46; object-fit: cover; background: #e9eeff; }
+.send-content { padding: 18px 17px 16px; }
+.send-content h1 { font-size: 1.77rem; font-weight: 760; letter-spacing: -.05em; }
+.send-intro { font-size: .94rem; color: #4c5e7c; line-height: 1.45; margin: 6px 0 17px; }
+.modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 4px; background: #edf1f8; border-radius: 10px; margin: 0 0 13px; color: #626d80; font-size: .82rem; }
+.modes span { display: grid; place-items: center; text-align: center; min-height: 39px; padding: 3px; }
+.modes .active { border: 1px solid #bbc9f9; background: #fff; border-radius: 7px; color: #2c4bb8; font-weight: 720; box-shadow: 0 1px 3px #20345915; }
+.locations { display: grid; gap: 9px; }
+.location { position: relative; }
+.field-wrap { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 11px; border: 1px solid #dbe2f0; background: #f7f9fe; border-radius: 9px; }
+.field-wrap:focus-within { border-color: #7a96f8; box-shadow: 0 0 0 2px #dbe5ff; }
+.field-wrap input { background: none; border: 0; outline: none; min-width: 0; width: 100%; padding: 11px 0; color: var(--ink); font-size: .88rem; }
+.field-wrap input::placeholder { color: #596a85; opacity: 1; }
+.field-wrap input:focus-visible { outline: none; }
+.place-list { position: absolute; z-index: 9; left: 0; top: calc(100% + 5px); right: 0; padding: 4px; margin: 0; list-style: none; background: #fff; border: 1px solid #cfd9ec; border-radius: 9px; box-shadow: 0 7px 21px #28447620; }
+.place-list li { display: grid; gap: 2px; border-radius: 6px; min-height: 45px; padding: 7px 8px; cursor: pointer; font-size: .84rem; }
+.place-list li small { color: #546783; font-size: .71rem; }
+.place-list li:hover, .place-list li[aria-selected="true"] { background: #edf2ff; }
+.place-list .empty { cursor: default; color: #546783; min-height: auto; }
+.search { min-height: 46px; border: 1px solid transparent; border-radius: 9px; width: 100%; margin-top: 16px; background: var(--blue); color: #fff; font-weight: 700; }
+.search:hover:not(:disabled) { background: #2546c1; }
+.search:disabled { background: #e8edf6; color: #606e86; }
+.map-shell { min-height: 510px; height: min(850px, calc(100vh - 105px)); position: relative; overflow: hidden; border: 1px solid #dce5f1; border-radius: 13px; background: #e9eef6; isolation: isolate; }
+.courier-map { position: absolute; inset: 0; overflow: hidden; }
+.map-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .9rem; pointer-events: none; }
+.zoom { position: absolute; right: 12px; bottom: 13px; z-index: 5; display: grid; border: 1px solid #cbd6ea; border-radius: 9px; background: #fff; box-shadow: 0 3px 9px #243b6420; }
+.zoom button { width: 37px; height: 37px; border: 0; background: none; color: #283e6c; font-size: 22px; line-height: 1; }
+.zoom button + button { border-top: 1px solid #dfe6f2; }
+.zoom button:hover { background: #ebf0ff; }
+.location-message { font-size: .8rem; color: #76402e; }
+.location-message:not(:empty) { margin-top: 8px; }
+.route-notice { font-weight: 650; font-size: .76rem; color: #304aa1; }
+.route-notice:not(:empty) { margin-top: 10px; }
+@media (max-width: 960px) {
+  .top-content { gap: 22px; padding-inline: 19px; }
+  .account-nav { gap: 9px; }
+  .home-lead { grid-template-columns: minmax(240px,.85fr) minmax(340px,1.15fr); gap: 32px; }
+  .service { gap: 6px; padding-inline: 8px; }
+  .service-icon { width: 36px; height: 36px; font-size: 20px; }
+  .activity-layout { gap: 12px; }
+  .activity-layout .detail-tag { display: none; }
+  .past-list li { grid-template-columns: 36px minmax(0,1fr); }
+  .courier-layout { grid-template-columns: minmax(270px, 320px) minmax(0,1fr); }
+}
+@media (max-width: 690px) {
+  .top-content { min-height: 56px; padding-inline: 13px; gap: 8px; }
+  .account-nav { margin-left: auto; }
+  .topbar:not(.courier-top) .top-nav, .account-nav > span:not(.profile), .live-nav .wide { display: none; }
+  .band-content { padding-inline: 13px; }
+  .band-links { gap: 10px; font-size: .72rem; }
+  .dashboard { padding: 26px 14px 32px; }
+  .home-lead { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .trip-fields { max-width: none; }
+  .service { min-height: 68px; }
+  .service-grid { gap: 6px; }
+  .activity-layout { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .activity-layout > section:last-child { grid-column: 1 / -1; }
+  .shortcut-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .courier-layout { grid-template-columns: minmax(0,1fr); padding: 13px; }
+  .home-return { padding: 6px 7px; font-size: .73rem; }
+  .live-nav .current { padding: 7px 6px; }
+  .courier-top .account-nav .profile { display: none; }
+  .hero { aspect-ratio: 16/8; }
+  .map-shell { min-height: 330px; height: 58vh; }
+}
+</style>
+</head>
+<body>
+<div id="home-screen">
+  <header class="topbar">
+    <div class="top-content home-frame">
+      <span class="wordmark"><i aria-hidden="true">W</i>Wayline</span>
+      <nav class="top-nav" aria-label="Services"><span>Ride</span><span>Drive</span><span>Business</span><span>Food</span><span>About</span></nav>
+      <div class="account-nav"><span>EN</span><span>Help</span><span class="profile" aria-label="Demo rider profile">D</span></div>
+    </div>
+  </header>
+  <div class="account-band">
+    <div class="band-content">
+      <strong>Welcome back, rider</strong>
+      <div class="band-links"><span>Activity</span><span>Offers</span><span>Account</span></div>
+    </div>
+  </div>
+  <main class="dashboard">
+    <div class="home-lead">
+      <section aria-labelledby="home-title">
+        <p class="city"><i aria-hidden="true"></i> Los Angeles, CA <span class="city-note">Change city</span></p>
+        <h1 id="home-title" class="home-title" tabindex="-1">Plan a ride</h1>
+        <span class="pickup-chip"><span aria-hidden="true">◷</span> Pickup now</span>
+        <div class="trip-fields">
+          <div class="trip-field"><i class="start-pin" aria-hidden="true"></i> Enter pickup</div>
+          <div class="trip-field"><i class="end-pin" aria-hidden="true"></i> Enter destination</div>
+        </div>
+        <span class="look-only">See prices</span>
+      </section>
+      <section class="services" aria-labelledby="service-title">
+        <h2 id="service-title">Explore services</h2>
+        <div class="service-grid">
+          <div class="service"><span class="service-icon" aria-hidden="true">🚘</span>Ride</div>
+          <div class="service" style="--tile-color:#eef1f8"><span class="service-icon" aria-hidden="true">🗓</span>Reserve</div>
+          <button type="button" class="service courier-tile" id="open-courier"><span class="service-icon" aria-hidden="true">📦</span>Courier<span class="tile-arrow" aria-hidden="true">›</span></button>
+          <div class="service" style="--tile-color:#e9f2f8"><span class="service-icon" aria-hidden="true">🏍</span>Moto</div>
+          <div class="service" style="--tile-color:#fff0e8"><span class="service-icon" aria-hidden="true">🥗</span>Food</div>
+          <div class="service" style="--tile-color:#eef6e5"><span class="service-icon" aria-hidden="true">🛒</span>Grocery</div>
+          <div class="service" style="--tile-color:#f1ebfb"><span class="service-icon" aria-hidden="true">🎒</span>Teens</div>
+        </div>
+      </section>
+    </div>
+    <section class="activities" aria-labelledby="activity-title">
+      <h2 id="activity-title">Your account and activity</h2>
+      <div class="activity-layout">
+        <section aria-labelledby="recent-title">
+          <h3 id="recent-title">Most recent</h3>
+          <div id="recent-map" class="mini-map" role="img" aria-label="Sample route to Grand Central Market"><span class="map-fallback">Sample trip map</span></div>
+          <div class="receipt"><div><strong>Grand Central Market</strong><div class="time">Nov 18 · 1:40 PM<br>$18.20</div></div><span class="detail-tag">Trip details</span></div>
+        </section>
+        <section aria-labelledby="past-title">
+          <h3 id="past-title">Past trips</h3>
+          <ul class="past-list">
+            <li><span class="service-icon" aria-hidden="true">🚘</span><div><strong>The Broad</strong><small>Nov 13 · 12:20 PM · $16.75</small></div><span class="detail-tag">Details</span></li>
+            <li><span class="service-icon" aria-hidden="true">🚘</span><div><strong>Walt Disney Concert Hall</strong><small>Nov 10 · 4:15 PM · $15.40</small></div><span class="detail-tag">Details</span></li>
+            <li><span class="service-icon" aria-hidden="true">🚘</span><div><strong>Grand Central Market</strong><small>Nov 7 · 2:10 PM · $21.10</small></div><span class="detail-tag">Details</span></li>
+            <li><span class="service-icon" aria-hidden="true">🚘</span><div><strong>Los Angeles Central Library</strong><small>Nov 3 · 9:30 AM · $17.60</small></div><span class="detail-tag">Details</span></li>
+          </ul>
+          <div class="trip-label">View all trips</div>
+        </section>
+        <section aria-labelledby="shortcuts-title">
+          <h3 id="shortcuts-title">Services</h3>
+          <ul class="shortcut-list">
+            <li><span class="service-icon" aria-hidden="true">🥗</span><div><strong>Food</strong><small>Meals from local restaurants</small></div></li>
+            <li><span class="service-icon" aria-hidden="true">🛒</span><div><strong>Grocery</strong><small>Everyday essentials delivered</small></div></li>
+            <li><span class="service-icon" aria-hidden="true">🏍</span><div><strong>Moto</strong><small>Get around on two wheels</small></div></li>
+            <li><span class="service-icon" aria-hidden="true">🗓</span><div><strong>Reserve</strong><small>Plan your ride ahead of time</small></div></li>
+          </ul>
+        </section>
+      </div>
+      <p class="demo-note">Sample account activity</p>
+    </section>
+  </main>
+</div>
+
+<div id="courier-screen" hidden>
+  <header class="topbar courier-top">
+    <div class="top-content">
+      <span class="wordmark"><i aria-hidden="true">W</i>Wayline</span>
+      <nav class="top-nav live-nav" aria-label="Services"><span class="wide">Ride</span><span class="current" aria-current="page">Courier</span><span class="wide">Rental cars</span><span class="wide">Food</span></nav>
+      <div class="account-nav"><span>Activity</span><span class="profile" aria-label="Demo rider profile">D</span><button type="button" class="home-return" id="go-home">Back to home</button></div>
+    </div>
+  </header>
+  <main class="courier-layout" data-route-ready="false">
+    <section class="send-card" aria-labelledby="send-title">
+      <img class="hero" id="courier-hero" src="assets/courier-art.webp" alt="" width="800" height="550">
+      <div class="send-content">
+        <h1 id="send-title" tabindex="-1">Send</h1>
+        <p class="send-intro">Have a courier pick up your package and take it across town.</p>
+        <div class="modes" aria-label="Courier modes"><span class="active">Send</span><span>Receive</span><span>Store pickup</span></div>
+        <form id="send-form" autocomplete="off">
+          <div class="locations">
+            <div class="location">
+              <label class="field-wrap" for="sender"><i class="start-pin" aria-hidden="true"></i><span class="sr-only">Sender location</span><input id="sender" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sender-options" placeholder="Choose sender's location" maxlength="120"></label>
+              <ul id="sender-options" class="place-list" role="listbox" aria-label="Sender locations" hidden></ul>
+            </div>
+            <div class="location">
+              <label class="field-wrap" for="recipient"><i class="end-pin" aria-hidden="true"></i><span class="sr-only">Recipient location</span><input id="recipient" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="recipient-options" placeholder="Choose recipient's location" maxlength="120"></label>
+              <ul id="recipient-options" class="place-list" role="listbox" aria-label="Recipient locations" hidden></ul>
+            </div>
+          </div>
+          <p class="location-message" id="same-address" role="status"></p>
+          <button class="search" type="submit" disabled>Search</button>
+        </form>
+        <p id="route-notice" class="route-notice" role="status"></p>
+      </div>
+    </section>
+    <section class="map-shell" aria-label="Map">
+      <div class="courier-map" id="courier-map"><span class="map-fallback">Los Angeles map preview</span></div>
+      <div class="zoom" aria-label="Map controls"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button></div>
+    </section>
+  </main>
+</div>
+<script src="assets/city-map.js"></script>
+<script>
+const places = [
+  {
+    "name": "Los Angeles Central Library",
+    "address": "630 W 5th St, Los Angeles",
+    "district": "630 W 5th St, Los Angeles, CA",
+    "match": "630 w 5th st los angeles central library"
+  },
+  {
+    "name": "The Broad",
+    "address": "221 S Grand Ave, Los Angeles",
+    "district": "221 S Grand Ave, Los Angeles, CA",
+    "match": "221 s grand ave the broad"
+  },
+  {
+    "name": "Grand Central Market",
+    "address": "317 S Broadway, Los Angeles",
+    "district": "317 S Broadway, Los Angeles, CA",
+    "match": "317 s broadway grand central market"
+  },
+  {
+    "name": "Walt Disney Concert Hall",
+    "address": "111 S Grand Ave, Los Angeles",
+    "district": "111 S Grand Ave, Los Angeles, CA",
+    "match": "111 s grand ave walt disney concert hall"
+  }
+];
+const home = document.querySelector('#home-screen');
+const courier = document.querySelector('#courier-screen');
+const layout = document.querySelector('.courier-layout');
+const hero = document.querySelector('#courier-hero');
+const routeNotice = document.querySelector('#route-notice');
+const form = document.querySelector('#send-form');
+const search = form.querySelector('.search');
+const mapRoot = document.querySelector('#courier-map');
+let courierMap;
+let routeShown = false;
+
+function attachMap(element) {
+  if (!window.WaylineMap) return null;
+  element.querySelector('.map-fallback')?.remove();
+  return window.WaylineMap.attach(element);
+}
+
+const recentMap = attachMap(document.querySelector('#recent-map'));
+recentMap?.setRoute('Walt Disney Concert Hall', 'Grand Central Market');
+
+function normalize(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
+}
+
+function resetPreview() {
+  if (!routeShown) return;
+  routeShown = false;
+  layout.dataset.routeReady = 'false';
+  hero.hidden = false;
+  routeNotice.textContent = '';
+  courierMap?.clearRoute();
+}
+
+function updateSearch() {
+  const sameAddress = sender.selected !== null && sender.selected === recipient.selected;
+  search.disabled = !sender.selected || !recipient.selected || sameAddress;
+  document.querySelector('#same-address').textContent = sameAddress ? 'Choose a different sender and recipient location.' : '';
+}
+
+function createLocation(id) {
+  const input = document.querySelector('#' + id);
+  const list = document.querySelector('#' + id + '-options');
+  const field = { input, list, selected: null };
+  let matches = [];
+  let activeIndex = -1;
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    activeIndex = -1;
+  }
+
+  function highlight(index) {
+    activeIndex = index;
+    Array.from(list.children).forEach((child, i) => child.setAttribute('aria-selected', String(i === index)));
+    input.setAttribute('aria-activedescendant', list.children[index].id);
+  }
+
+  function show() {
+    const query = field.selected ? '' : normalize(input.value);
+    const words = query.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    matches = places.filter(place => {
+      const description = normalize(place.name + ' ' + place.district + ' ' + place.match);
+      return words.every(word => description.includes(word));
+    });
+    activeIndex = -1;
+    input.removeAttribute('aria-activedescendant');
+    list.replaceChildren();
+    if (!matches.length) {
+      const item = document.createElement('li');
+      item.className = 'empty';
+      item.setAttribute('role', 'presentation');
+      item.textContent = 'No matching demo locations';
+      list.append(item);
+    }
+    matches.forEach((place, index) => {
+      const item = document.createElement('li');
+      item.id = id + '-place-' + index;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+      item.append(document.createTextNode(place.name));
+      const district = document.createElement('small');
+      district.textContent = place.district;
+      item.append(district);
+      item.addEventListener('pointerdown', event => event.preventDefault());
+      item.addEventListener('click', () => commit(place));
+      list.append(item);
+    });
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function commit(place) {
+    if (field.selected !== place) resetPreview();
+    field.selected = place;
+    input.value = place.address;
+    close();
+    updateSearch();
+  }
+
+  input.addEventListener('focus', show);
+  input.addEventListener('click', () => { if (list.hidden) show(); });
+  input.addEventListener('blur', close);
+  input.addEventListener('input', () => {
+    field.selected = null;
+    resetPreview();
+    updateSearch();
+    show();
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !list.hidden) {
+      event.preventDefault();
+      close();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.hidden) show();
+      if (!matches.length) return;
+      const offset = event.key === 'ArrowDown' ? 1 : -1;
+      const start = activeIndex < 0 && offset < 0 ? 0 : activeIndex;
+      highlight((start + offset + matches.length) % matches.length);
+    } else if (event.key === 'Enter' && !list.hidden) {
+      event.preventDefault();
+      if (activeIndex >= 0) commit(matches[activeIndex]);
+      else if (field.selected) close();
+      else if (matches.length === 1) commit(matches[0]);
+    }
+  });
+
+  field.clear = () => {
+    field.selected = null;
+    input.value = '';
+    close();
+  };
+  field.close = close;
+  return field;
+}
+
+const sender = createLocation('sender');
+const recipient = createLocation('recipient');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (search.disabled) return;
+  sender.close();
+  recipient.close();
+  routeShown = true;
+  layout.dataset.routeReady = 'true';
+  hero.hidden = true;
+  routeNotice.textContent = 'Route preview ready';
+  const from = sender.selected.name;
+  const to = recipient.selected.name;
+  if (!courierMap) routeNotice.textContent = 'From ' + from + ' · To ' + to;
+  courierMap?.setRoute(from, to);
+});
+
+document.querySelector('#open-courier').addEventListener('click', () => {
+  home.hidden = true;
+  courier.hidden = false;
+  courierMap ??= attachMap(mapRoot);
+  document.querySelector('#send-title').focus({preventScroll:true});
+  scrollTo(0, 0);
+});
+document.querySelector('#go-home').addEventListener('click', () => {
+  resetPreview();
+  sender.clear();
+  recipient.clear();
+  updateSearch();
+  courier.hidden = true;
+  home.hidden = false;
+  document.querySelector('#open-courier').focus({preventScroll:true});
+  scrollTo(0, 0);
+});
+document.querySelector('#zoom-in').addEventListener('click', () => courierMap?.zoomBy(1));
+document.querySelector('#zoom-out').addEventListener('click', () => courierMap?.zoomBy(-1));
+</script>
+</body>
+</html>
